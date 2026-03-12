@@ -1,10 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateHabitDto } from './dto/create-habit.dto';
+import { AchievementsService } from '../achievements/achievements.service';
 
 @Injectable()
 export class HabitsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly achievementsService: AchievementsService,
+  ) {}
 
   private calculateLevel(xp: number) {
     return Math.max(1, Math.floor(Math.sqrt(xp / 100)) + 1);
@@ -66,6 +70,19 @@ export class HabitsService {
           level: newLevel,
         },
       });
+
+      await this.achievementsService.unlockByTitle(
+        habit.userId,
+        'Первая привычка',
+      );
+
+      if (updatedHabit.streak >= 7) {
+        await this.achievementsService.unlockByTitle(habit.userId, '7 streak');
+      }
+
+      if (newXp >= 100) {
+        await this.achievementsService.unlockByTitle(habit.userId, '100 XP');
+      }
     }
 
     return updatedHabit;

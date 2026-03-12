@@ -8,6 +8,9 @@ export class AiController {
 
   @Post('parse')
   parse(@Body() parseMessageDto: ParseMessageDto) {
-    return this.aiService.parseUserMessage(parseMessageDto.message);
+    return this.aiService.parseUserMessage(
+      parseMessageDto.message,
+      parseMessageDto.userId,
+    );
   }
 }

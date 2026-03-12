@@ -2,10 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
+import { AchievementsService } from '../achievements/achievements.service';
 
 @Injectable()
 export class TasksService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly achievementsService: AchievementsService,
+  ) {}
 
   private calculateLevel(xp: number) {
     return Math.max(1, Math.floor(Math.sqrt(xp / 100)) + 1);
@@ -75,6 +79,15 @@ export class TasksService {
           level: newLevel,
         },
       });
+
+      await this.achievementsService.unlockByTitle(
+        task.userId,
+        'Первая выполненная задача',
+      );
+
+      if (newXp >= 100) {
+        await this.achievementsService.unlockByTitle(task.userId, '100 XP');
+      }
     }
 
     return this.prisma.task.findUnique({
