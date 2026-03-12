@@ -5,6 +5,10 @@ import { PrismaService } from '../prisma/prisma.service';
 export class CharacterService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private calculateLevel(xp: number) {
+    return Math.max(1, Math.floor(Math.sqrt(xp / 100)) + 1);
+  }
+
   findAll() {
     return this.prisma.character.findMany({
       include: {
@@ -30,13 +34,23 @@ export class CharacterService {
     });
   }
 
-  addXp(userId: string, amount: number) {
+  async addXp(userId: string, amount: number) {
+    const character = await this.prisma.character.findUnique({
+      where: { userId },
+    });
+
+    if (!character) {
+      return null;
+    }
+
+    const newXp = character.xp + amount;
+    const newLevel = this.calculateLevel(newXp);
+
     return this.prisma.character.update({
       where: { userId },
       data: {
-        xp: {
-          increment: amount,
-        },
+        xp: newXp,
+        level: newLevel,
       },
     });
   }

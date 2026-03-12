@@ -7,6 +7,10 @@ import { UpdateTaskDto } from './dto/update-task.dto';
 export class TasksService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private calculateLevel(xp: number) {
+    return Math.max(1, Math.floor(Math.sqrt(xp / 100)) + 1);
+  }
+
   create(createTaskDto: CreateTaskDto) {
     return this.prisma.task.create({
       data: createTaskDto,
@@ -56,14 +60,22 @@ export class TasksService {
       },
     });
 
-    await this.prisma.character.update({
+    const character = await this.prisma.character.findUnique({
       where: { userId: task.userId },
-      data: {
-        xp: {
-          increment: 10,
-        },
-      },
     });
+
+    if (character) {
+      const newXp = character.xp + 10;
+      const newLevel = this.calculateLevel(newXp);
+
+      await this.prisma.character.update({
+        where: { userId: task.userId },
+        data: {
+          xp: newXp,
+          level: newLevel,
+        },
+      });
+    }
 
     return this.prisma.task.findUnique({
       where: { id },

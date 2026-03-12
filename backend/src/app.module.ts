@@ -6,6 +6,7 @@ import { HabitsModule } from './habits/habits.module';
 import { JournalModule } from './journal/journal.module';
 import { CharacterModule } from './character/character.module';
 import { AuthModule } from './auth/auth.module';
+import { AiModule } from './ai/ai.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AuthModule } from './auth/auth.module';
     JournalModule,
     CharacterModule,
     AuthModule,
+    AiModule,
   ],
 })
 export class AppModule {}

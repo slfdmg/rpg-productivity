@@ -43,8 +43,10 @@ model Task {
 }
 
 model Habit {
-  id        String   @id @default(uuid())
-  name      String
+  id              String   @id @default(uuid())
+  name            String
+  streak          Int      @default(0)
+  lastCompletedAt DateTime?
 
   userId    String
   user      User     @relation(fields: [userId], references: [id])

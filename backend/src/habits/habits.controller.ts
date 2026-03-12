@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { CreateHabitDto } from './dto/create-habit.dto';
 import { HabitsService } from './habits.service';
 
@@ -19,6 +19,11 @@ export class HabitsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.habitsService.findOne(id);
+  }
+
+  @Patch(':id/complete')
+  complete(@Param('id') id: string) {
+    return this.habitsService.complete(id);
   }
 
   @Delete(':id')
