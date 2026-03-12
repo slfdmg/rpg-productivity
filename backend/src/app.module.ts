@@ -4,6 +4,7 @@ import { TasksModule } from './tasks/tasks.module';
 import { UsersModule } from './users/users.module';
 import { HabitsModule } from './habits/habits.module';
 import { JournalModule } from './journal/journal.module';
+import { CharacterModule } from './character/character.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { JournalModule } from './journal/journal.module';
     UsersModule,
     HabitsModule,
     JournalModule,
+    CharacterModule,
   ],
 })
 export class AppModule {}
