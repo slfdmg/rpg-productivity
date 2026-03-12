@@ -34,6 +34,7 @@ model Task {
   title       String
   description String?
   completed   Boolean  @default(false)
+  completedAt DateTime?
 
   userId      String
   user        User     @relation(fields: [userId], references: [id])

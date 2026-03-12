@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
+import { UpdateTaskDto } from './dto/update-task.dto';
 
 @Injectable()
 export class TasksService {
@@ -12,8 +13,9 @@ export class TasksService {
     });
   }
 
-  findAll() {
+  findAll(userId?: string) {
     return this.prisma.task.findMany({
+      where: userId ? { userId } : undefined,
       orderBy: {
         createdAt: 'desc',
       },
@@ -23,6 +25,13 @@ export class TasksService {
   findOne(id: string) {
     return this.prisma.task.findUnique({
       where: { id },
+    });
+  }
+
+  update(id: string, updateTaskDto: UpdateTaskDto) {
+    return this.prisma.task.update({
+      where: { id },
+      data: updateTaskDto,
     });
   }
 
@@ -41,7 +50,10 @@ export class TasksService {
 
     await this.prisma.task.update({
       where: { id },
-      data: { completed: true },
+      data: {
+        completed: true,
+        completedAt: new Date(),
+      },
     });
 
     await this.prisma.character.update({
