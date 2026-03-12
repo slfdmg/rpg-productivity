@@ -6,9 +6,9 @@ import { CreateUserDto } from './dto/create-user.dto';
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(createUserDto: CreateUserDto) {
+  create(data: CreateUserDto) {
     return this.prisma.user.create({
-      data: createUserDto,
+      data,
     });
   }
 
@@ -35,6 +35,18 @@ export class UsersService {
         habits: true,
         journal: true,
       },
+    });
+  }
+
+  findByUsername(username: string) {
+    return this.prisma.user.findUnique({
+      where: { username },
+    });
+  }
+
+  findByEmail(email: string) {
+    return this.prisma.user.findUnique({
+      where: { email },
     });
   }
 }
