@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 
@@ -26,10 +26,35 @@ export class TasksService {
     });
   }
 
-  complete(id: string) {
-    return this.prisma.task.update({
+  async complete(id: string) {
+    const task = await this.prisma.task.findUnique({
+      where: { id },
+    });
+
+    if (!task) {
+      throw new NotFoundException('Task not found');
+    }
+
+    if (task.completed) {
+      return task;
+    }
+
+    await this.prisma.task.update({
       where: { id },
       data: { completed: true },
+    });
+
+    await this.prisma.character.update({
+      where: { userId: task.userId },
+      data: {
+        xp: {
+          increment: 10,
+        },
+      },
+    });
+
+    return this.prisma.task.findUnique({
+      where: { id },
     });
   }
 

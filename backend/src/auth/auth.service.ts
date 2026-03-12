@@ -8,12 +8,14 @@ import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async register(registerDto: RegisterDto) {
@@ -34,10 +36,23 @@ export class AuthService {
       password: hashedPassword,
     });
 
+    await this.prisma.character.create({
+      data: {
+        userId: user.id,
+      },
+    });
+
+    const userWithCharacter = await this.prisma.user.findUnique({
+      where: { id: user.id },
+      include: {
+        character: true,
+      },
+    });
+
     const payload = { sub: user.id, username: user.username, email: user.email };
 
     return {
-      user,
+      user: userWithCharacter,
       access_token: await this.jwtService.signAsync(payload),
     };
   }
