@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  tasks      Task[]
+  habits     Habit[]
+  journal    JournalEntry[]
+  character  Character?
+}
+
+model Character {
+  id     String @id @default(uuid())
+  userId String @unique
+  level  Int    @default(1)
+  xp     Int    @default(0)
+
+  user   User   @relation(fields: [userId], references: [id])
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  completed   Boolean  @default(false)
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+
+  createdAt   DateTime @default(now())
+}
+
+model Habit {
+  id        String   @id @default(uuid())
+  name      String
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model JournalEntry {
+  id      String   @id @default(uuid())
+  content String
+  mood    Int
+  date    DateTime
+
+  userId  String
+  user    User     @relation(fields: [userId], references: [id])
+}
