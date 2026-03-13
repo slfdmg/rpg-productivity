@@ -77,4 +77,12 @@ export class AuthService {
       user,
     };
   }
+    async me(userId: string) {
+    return this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        character: true,
+      },
+    });
+  }
 }
