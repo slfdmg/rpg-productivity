@@ -10,6 +10,7 @@ import { AiModule } from './ai/ai.module';
 import { AchievementsModule } from './achievements/achievements.module';
 import { GoalsModule } from './goals/goals.module';
 import { StatsModule } from './stats/stats.module';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { StatsModule } from './stats/stats.module';
     AchievementsModule,
     GoalsModule,
     StatsModule,
+    HealthModule,
   ],
 })
 export class AppModule {}
