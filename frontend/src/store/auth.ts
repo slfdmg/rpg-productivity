@@ -21,6 +21,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   setAuth: (token, user = null) => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('access_token', token);
+      if (user) {
+        localStorage.setItem('auth_user', JSON.stringify(user));
+      }
     }
 
     set({ token, user });
@@ -29,6 +32,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: () => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('access_token');
+      localStorage.removeItem('auth_user');
     }
 
     set({ token: null, user: null });
@@ -37,9 +41,12 @@ export const useAuthStore = create<AuthState>((set) => ({
   loadToken: () => {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('access_token');
-      if (token) {
-        set({ token });
-      }
+      const rawUser = localStorage.getItem('auth_user');
+
+      set({
+        token: token || null,
+        user: rawUser ? JSON.parse(rawUser) : null,
+      });
     }
   },
 }));

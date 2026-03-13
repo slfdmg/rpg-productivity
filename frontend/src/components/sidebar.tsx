@@ -17,6 +17,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
 
   const handleLogout = () => {
     logout();
@@ -27,11 +28,15 @@ export function Sidebar() {
     <aside className="w-full lg:w-64 border-r border-zinc-800 bg-zinc-950 p-4 lg:min-h-screen">
       <div className="mb-6">
         <h1 className="text-xl font-bold text-white">RPG Journal</h1>
+        {user ? (
+          <p className="mt-2 text-sm text-zinc-400">{user.username}</p>
+        ) : null}
       </div>
 
       <nav className="space-y-2">
         {links.map((link) => {
           const active = pathname === link.href;
+
           return (
             <Link
               key={link.href}

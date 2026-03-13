@@ -14,10 +14,16 @@ export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [error, setError] = useState('');
 
   const loadTasks = async () => {
-    const res = await api.get('/tasks');
-    setTasks(res.data);
+    try {
+      setError('');
+      const res = await api.get('/tasks');
+      setTasks(res.data);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Не удалось загрузить задачи');
+    }
   };
 
   useEffect(() => {
@@ -25,26 +31,41 @@ export default function TasksPage() {
   }, []);
 
   const createTask = async () => {
-    if (!title) return;
+    if (!title.trim()) return;
 
-    await api.post('/tasks', {
-      title,
-      description,
-    });
+    try {
+      setError('');
+      await api.post('/tasks', {
+        title,
+        description,
+      });
 
-    setTitle('');
-    setDescription('');
-    loadTasks();
+      setTitle('');
+      setDescription('');
+      loadTasks();
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Не удалось создать задачу');
+    }
   };
 
   const completeTask = async (id: string) => {
-    await api.patch(`/tasks/${id}/complete`);
-    loadTasks();
+    try {
+      setError('');
+      await api.patch(`/tasks/${id}/complete`);
+      loadTasks();
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Не удалось завершить задачу');
+    }
   };
 
   const deleteTask = async (id: string) => {
-    await api.delete(`/tasks/${id}`);
-    loadTasks();
+    try {
+      setError('');
+      await api.delete(`/tasks/${id}`);
+      loadTasks();
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Не удалось удалить задачу');
+    }
   };
 
   return (
@@ -72,6 +93,8 @@ export default function TasksPage() {
         >
           Создать задачу
         </button>
+
+        {error ? <p className="text-sm text-red-400">{error}</p> : null}
       </div>
 
       <div className="space-y-3">
