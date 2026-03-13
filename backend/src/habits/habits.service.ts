@@ -14,29 +14,33 @@ export class HabitsService {
     return Math.max(1, Math.floor(Math.sqrt(xp / 100)) + 1);
   }
 
-  create(createHabitDto: CreateHabitDto) {
+  create(userId: string, createHabitDto: CreateHabitDto) {
     return this.prisma.habit.create({
-      data: createHabitDto,
+      data: {
+        ...createHabitDto,
+        userId,
+      },
     });
   }
 
-  findAll() {
+  findAll(userId: string) {
     return this.prisma.habit.findMany({
+      where: { userId },
       orderBy: {
         createdAt: 'desc',
       },
     });
   }
 
-  findOne(id: string) {
-    return this.prisma.habit.findUnique({
-      where: { id },
+  findOne(id: string, userId: string) {
+    return this.prisma.habit.findFirst({
+      where: { id, userId },
     });
   }
 
-  async complete(id: string) {
-    const habit = await this.prisma.habit.findUnique({
-      where: { id },
+  async complete(id: string, userId: string) {
+    const habit = await this.prisma.habit.findFirst({
+      where: { id, userId },
     });
 
     if (!habit) {
@@ -56,7 +60,7 @@ export class HabitsService {
     });
 
     const character = await this.prisma.character.findUnique({
-      where: { userId: habit.userId },
+      where: { userId },
     });
 
     if (character) {
@@ -64,7 +68,7 @@ export class HabitsService {
       const newLevel = this.calculateLevel(newXp);
 
       await this.prisma.character.update({
-        where: { userId: habit.userId },
+        where: { userId },
         data: {
           xp: newXp,
           level: newLevel,
@@ -72,25 +76,25 @@ export class HabitsService {
       });
 
       await this.achievementsService.unlockByTitle(
-        habit.userId,
+        userId,
         'Первая привычка',
       );
 
       if (updatedHabit.streak >= 7) {
-        await this.achievementsService.unlockByTitle(habit.userId, '7 streak');
+        await this.achievementsService.unlockByTitle(userId, '7 streak');
       }
 
       if (newXp >= 100) {
-        await this.achievementsService.unlockByTitle(habit.userId, '100 XP');
+        await this.achievementsService.unlockByTitle(userId, '100 XP');
       }
     }
 
     return updatedHabit;
   }
 
-  remove(id: string) {
-    return this.prisma.habit.delete({
-      where: { id },
+  remove(id: string, userId: string) {
+    return this.prisma.habit.deleteMany({
+      where: { id, userId },
     });
   }
 }

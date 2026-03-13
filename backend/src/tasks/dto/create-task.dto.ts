@@ -7,7 +7,5 @@ export class CreateTaskDto {
   @IsOptional()
   @IsString()
   description?: string;
-
-  @IsString()
-  userId: string;
+  
 }

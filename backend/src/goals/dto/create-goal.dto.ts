@@ -29,7 +29,4 @@ export class CreateGoalDto {
   @IsOptional()
   @IsDateString()
   targetDate?: string;
-
-  @IsString()
-  userId: string;
 }

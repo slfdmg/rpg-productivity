@@ -11,7 +11,4 @@ export class CreateJournalEntryDto {
 
   @IsDateString()
   date: string;
-
-  @IsString()
-  userId: string;
 }

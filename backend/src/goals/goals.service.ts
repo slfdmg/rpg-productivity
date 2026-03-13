@@ -7,10 +7,11 @@ import { UpdateGoalDto } from './dto/update-goal.dto';
 export class GoalsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(createGoalDto: CreateGoalDto) {
+  create(userId: string, createGoalDto: CreateGoalDto) {
     return this.prisma.goal.create({
       data: {
         ...createGoalDto,
+        userId,
         targetDate: createGoalDto.targetDate
           ? new Date(createGoalDto.targetDate)
           : undefined,
@@ -18,24 +19,24 @@ export class GoalsService {
     });
   }
 
-  findAll(userId?: string) {
+  findAll(userId: string) {
     return this.prisma.goal.findMany({
-      where: userId ? { userId } : undefined,
+      where: { userId },
       orderBy: {
         createdAt: 'desc',
       },
     });
   }
 
-  findOne(id: string) {
-    return this.prisma.goal.findUnique({
-      where: { id },
+  findOne(id: string, userId: string) {
+    return this.prisma.goal.findFirst({
+      where: { id, userId },
     });
   }
 
-  update(id: string, updateGoalDto: UpdateGoalDto) {
-    return this.prisma.goal.update({
-      where: { id },
+  update(id: string, userId: string, updateGoalDto: UpdateGoalDto) {
+    return this.prisma.goal.updateMany({
+      where: { id, userId },
       data: {
         ...updateGoalDto,
         targetDate: updateGoalDto.targetDate
@@ -45,9 +46,9 @@ export class GoalsService {
     });
   }
 
-  remove(id: string) {
-    return this.prisma.goal.delete({
-      where: { id },
+  remove(id: string, userId: string) {
+    return this.prisma.goal.deleteMany({
+      where: { id, userId },
     });
   }
 }

@@ -10,39 +10,41 @@ export class JournalService {
     private readonly achievementsService: AchievementsService,
   ) {}
 
-  async create(createJournalEntryDto: CreateJournalEntryDto) {
+  async create(userId: string, createJournalEntryDto: CreateJournalEntryDto) {
     const entry = await this.prisma.journalEntry.create({
       data: {
         ...createJournalEntryDto,
         date: new Date(createJournalEntryDto.date),
+        userId,
       },
     });
 
     await this.achievementsService.unlockByTitle(
-      createJournalEntryDto.userId,
+      userId,
       'Первая запись в дневнике',
     );
 
     return entry;
   }
 
-  findAll() {
+  findAll(userId: string) {
     return this.prisma.journalEntry.findMany({
+      where: { userId },
       orderBy: {
         date: 'desc',
       },
     });
   }
 
-  findOne(id: string) {
-    return this.prisma.journalEntry.findUnique({
-      where: { id },
+  findOne(id: string, userId: string) {
+    return this.prisma.journalEntry.findFirst({
+      where: { id, userId },
     });
   }
 
-  remove(id: string) {
-    return this.prisma.journalEntry.delete({
-      where: { id },
+  remove(id: string, userId: string) {
+    return this.prisma.journalEntry.deleteMany({
+      where: { id, userId },
     });
   }
 }

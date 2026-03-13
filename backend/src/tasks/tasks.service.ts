@@ -15,37 +15,40 @@ export class TasksService {
     return Math.max(1, Math.floor(Math.sqrt(xp / 100)) + 1);
   }
 
-  create(createTaskDto: CreateTaskDto) {
+  create(userId: string, createTaskDto: CreateTaskDto) {
     return this.prisma.task.create({
-      data: createTaskDto,
+      data: {
+        ...createTaskDto,
+        userId,
+      },
     });
   }
 
-  findAll(userId?: string) {
+  findAll(userId: string) {
     return this.prisma.task.findMany({
-      where: userId ? { userId } : undefined,
+      where: { userId },
       orderBy: {
         createdAt: 'desc',
       },
     });
   }
 
-  findOne(id: string) {
-    return this.prisma.task.findUnique({
-      where: { id },
+  findOne(id: string, userId: string) {
+    return this.prisma.task.findFirst({
+      where: { id, userId },
     });
   }
 
-  update(id: string, updateTaskDto: UpdateTaskDto) {
-    return this.prisma.task.update({
-      where: { id },
+  update(id: string, userId: string, updateTaskDto: UpdateTaskDto) {
+    return this.prisma.task.updateMany({
+      where: { id, userId },
       data: updateTaskDto,
     });
   }
 
-  async complete(id: string) {
-    const task = await this.prisma.task.findUnique({
-      where: { id },
+  async complete(id: string, userId: string) {
+    const task = await this.prisma.task.findFirst({
+      where: { id, userId },
     });
 
     if (!task) {
@@ -65,7 +68,7 @@ export class TasksService {
     });
 
     const character = await this.prisma.character.findUnique({
-      where: { userId: task.userId },
+      where: { userId },
     });
 
     if (character) {
@@ -73,7 +76,7 @@ export class TasksService {
       const newLevel = this.calculateLevel(newXp);
 
       await this.prisma.character.update({
-        where: { userId: task.userId },
+        where: { userId },
         data: {
           xp: newXp,
           level: newLevel,
@@ -81,12 +84,12 @@ export class TasksService {
       });
 
       await this.achievementsService.unlockByTitle(
-        task.userId,
+        userId,
         'Первая выполненная задача',
       );
 
       if (newXp >= 100) {
-        await this.achievementsService.unlockByTitle(task.userId, '100 XP');
+        await this.achievementsService.unlockByTitle(userId, '100 XP');
       }
     }
 
@@ -95,9 +98,9 @@ export class TasksService {
     });
   }
 
-  remove(id: string) {
-    return this.prisma.task.delete({
-      where: { id },
+  remove(id: string, userId: string) {
+    return this.prisma.task.deleteMany({
+      where: { id, userId },
     });
   }
 }
