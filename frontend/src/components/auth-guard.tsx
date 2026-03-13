@@ -2,31 +2,34 @@
 
 import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const token = useAuthStore((state) => state.token);
+  const initialized = useAuthStore((state) => state.initialized);
   const loadToken = useAuthStore((state) => state.loadToken);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     loadToken();
-    setReady(true);
   }, [loadToken]);
 
   useEffect(() => {
-    if (ready && !token) {
+    if (initialized && !token) {
       router.push('/login');
     }
-  }, [ready, token, router]);
+  }, [initialized, token, router]);
 
-  if (!ready || !token) {
+  if (!initialized) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
         <p>Загрузка...</p>
       </div>
     );
+  }
+
+  if (!token) {
+    return null;
   }
 
   return <>{children}</>;
