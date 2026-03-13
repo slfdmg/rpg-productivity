@@ -23,7 +23,11 @@ export default function LoginPage() {
         password,
       });
 
-      setAuth(response.data.access_token);
+      setAuth(response.data.access_token, {
+        sub: response.data.user.id,
+        username: response.data.user.username,
+        email: response.data.user.email,
+});
       router.push('/dashboard');
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Login failed');
